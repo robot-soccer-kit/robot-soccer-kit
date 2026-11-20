@@ -105,9 +105,14 @@ def open_page(browser, server, backend):
     """
     contexts, errors = [], []
 
-    def open_page(size=(1600, 900), url=server, hash="referee", color_scheme="light"):
+    def open_page(
+        size=(1600, 900), url=server, hash="referee", color_scheme="light", scale=1
+    ):
+        # scale: screen pixels per CSS pixel (as a zoomed page, or a high density screen)
         context = browser.new_context(
-            viewport={"width": size[0], "height": size[1]}, color_scheme=color_scheme
+            viewport={"width": size[0], "height": size[1]},
+            color_scheme=color_scheme,
+            device_scale_factor=scale,
         )
         contexts.append(context)
         page = context.new_page()
@@ -516,3 +521,26 @@ def test_navbar_tabs_are_aligned(open_page):
     )
     assert len(tops) >= 4
     assert max(tops) - min(tops) < 0.5
+
+
+def test_simulated_field_is_sharp_when_zoomed(open_page):
+    # The canvases have as many pixels as the screen shows (not blurred nor pixelated)
+    page = open_page((1000, 600), scale=3)
+    page.wait_for_function("document.getElementById('back').width > 100")
+    page.wait_for_timeout(500)
+
+    sizes = page.evaluate(
+        """() => ['back', 'robots', 'ball'].map(id => {
+            const canvas = document.getElementById(id);
+            return [canvas.width, canvas.offsetWidth, canvas.height, canvas.offsetHeight];
+        })"""
+    )
+    for width, css_width, height, css_height in sizes:
+        assert css_width > 100
+        assert width == pytest.approx(3 * css_width, abs=2)
+        assert height == pytest.approx(3 * css_height, abs=2)
+    # The robots are vector images
+    sources = page.evaluate(
+        "performance.getEntriesByType('resource').map(entry => entry.name)"
+    )
+    assert any(source.endswith("robotgreen1.svg") for source in sources)

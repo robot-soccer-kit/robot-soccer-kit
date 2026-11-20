@@ -7,7 +7,8 @@ function simulator_initialize(backend, constants, isSimulated) {
     let markers = {};
     for (let marker of ['blue1', 'blue2', 'green1', 'green2']) {
         markers[marker] = { image: new Image(), pos: [0, 0, 0], leds: [0, 0, 0] };
-        markers[marker].image.src = 'static/imgs/robot' + marker + '.png';
+        // Vector images: sharp at any size
+        markers[marker].image.src = 'static/imgs/robot' + marker + '.svg';
     }
 
     // Display settings of the simulated view. In simulation, they are set in the settings panel;

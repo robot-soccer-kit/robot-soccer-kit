@@ -5,6 +5,27 @@
 function createFieldRenderer(constants) {
     let ratio_w, ratio_h, back_width, back_height
 
+    // The canvases have as many pixels as the screen shows (zoom of the page, high density
+    // screens), and are drawn in CSS pixels: without it, the drawings are blurred when zoomed
+    let pixelRatio = 1
+    // The field image, drawn on the #back canvas at its displayed size
+    let background = null
+    // Robots images drawn at their displayed size (drawing a small image larger pixelates it)
+    let sprites = {}
+
+    function sprite(image, size) {
+        const pixels = Math.max(1, Math.round(size * pixelRatio))
+        const key = image.src
+        if (!sprites[key] || sprites[key].width != pixels) {
+            const canvas = document.createElement('canvas')
+            canvas.width = pixels
+            canvas.height = pixels
+            canvas.getContext('2d').drawImage(image, 0, 0, pixels, pixels)
+            sprites[key] = canvas
+        }
+        return sprites[key]
+    }
+
     function updateRatios() {
         const back = document.getElementById('back')
         back_width  = back.offsetWidth
@@ -24,7 +45,7 @@ function createFieldRenderer(constants) {
 
     function drawCircle(position, radius, color, canvas, clear = false, tickness = 0, dash = 0) {
         const context = canvas.getContext('2d')
-        if (clear) context.clearRect(0, 0, canvas.width, canvas.height)
+        if (clear) context.clearRect(0, 0, back_width, back_height)
         context.beginPath()
         context.strokeStyle = color
         context.fillStyle = color
@@ -98,8 +119,8 @@ function createFieldRenderer(constants) {
             if (!robot) continue
             const robotPos = transformViewToSim(robot.position, robot.orientation)
 
-            // Context placement
-            context.resetTransform()
+            // Context placement (in CSS pixels)
+            context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
             context.translate(robotPos[0], robotPos[1])
             context.rotate(robotPos[2])
 
@@ -114,7 +135,11 @@ function createFieldRenderer(constants) {
 
             let robotSize = constants["robot_radius"] * 2 * ratio_w
             context.imageSmoothingEnabled = true
-            context.drawImage(markers[entry]["image"], -robotSize / 2, -robotSize / 2, robotSize, robotSize)
+            context.imageSmoothingQuality = 'high'
+            const image = markers[entry]["image"]
+            if (image.complete && image.naturalWidth) {
+                context.drawImage(sprite(image, robotSize), -robotSize / 2, -robotSize / 2, robotSize, robotSize)
+            }
             
             // If robot is stale (not detected in current frame), draw a red X
             if (robot._is_stale) {
@@ -137,8 +162,10 @@ function createFieldRenderer(constants) {
             markers[entry]["clear"] = false
         }
 
-        canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height)
-        canvas.getContext("2d").drawImage(canvas.offscreenCanvas, 0, 0)
+        const visible = canvas.getContext("2d")
+        visible.resetTransform()
+        visible.clearRect(0, 0, canvas.width, canvas.height)
+        visible.drawImage(canvas.offscreenCanvas, 0, 0)
 
         //Draw Ball and placement circle 
         const ballCanvas = document.getElementById("ball")
@@ -153,7 +180,7 @@ function createFieldRenderer(constants) {
         }
 
         if (displaySettings["landmark"]?.["value"]) {
-            const center = [ballCanvas.width / 2, ballCanvas.height / 2]
+            const center = [back_width / 2, back_height / 2]
             drawline(center, [center[0], center[1] - 100], ballCanvas, "green")
             drawline(center, [center[0] + 100, center[1]], ballCanvas, "red")
         }
@@ -170,8 +197,8 @@ function createFieldRenderer(constants) {
     function fitBackground() {
         const back = document.getElementById('back')
         const view = back.closest('.field-view')
-        if (!view || !back.width || !back.height) return
-        const ratio = back.width / back.height
+        if (!view || !background) return
+        const ratio = background.naturalWidth / background.naturalHeight
         let fitWidth
         // Phones in portrait (referee tab): the field fits the remaining room (see app.css)
         const phoneFit = window.matchMedia(PHONE_FIT).matches
@@ -196,14 +223,32 @@ function createFieldRenderer(constants) {
     function resizeCanvases() {
         fitBackground()
         updateRatios()
+        pixelRatio = window.devicePixelRatio || 1
         const back = document.getElementById('back')
+        const width = Math.round(back.offsetWidth * pixelRatio)
+        const height = Math.round(back.offsetHeight * pixelRatio)
+        if (!width || !height) return
+
+        // The field (a vector image) is drawn at the size it is displayed
+        if (background && (back.width != width || back.height != height)) {
+            back.width = width
+            back.height = height
+            const context = back.getContext('2d')
+            context.imageSmoothingQuality = 'high'
+            context.drawImage(background, 0, 0, width, height)
+        }
+
         for (const id of ["robots", "ball"]) {
             const c = document.getElementById(id)
-            c.width = back.offsetWidth
-            c.height = back.offsetHeight
+            if (c.width != width || c.height != height) {
+                c.width = width
+                c.height = height
+            }
             c.style.width = back.offsetWidth + "px"
             c.style.height = back.offsetHeight + "px"
         }
+        // The ball canvas is drawn in CSS pixels (the robots one sets its transform when drawn)
+        document.getElementById('ball').getContext('2d').setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
     }
 
     function screenToWorld(screenX, screenY) {
@@ -217,13 +262,13 @@ function createFieldRenderer(constants) {
     function getRatioW() { return ratio_w }
 
     function drawBg(callback) {
-        var background = new Image()
-        background.src = "static/imgs/field.svg"
-        background.onload = function () {
-            let context = document.getElementById('back').getContext('2d')
-            context.canvas.width = this.naturalWidth
-            context.canvas.height = this.naturalHeight
-            context.drawImage(background, 0, 0)
+        const image = new Image()
+        image.src = "static/imgs/field.svg"
+        image.onload = function () {
+            // Drawn by resizeCanvases(), at its displayed size
+            background = image
+            const back = document.getElementById('back')
+            back.width = 0
             if (callback) callback()
         }
     }

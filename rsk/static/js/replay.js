@@ -22,7 +22,7 @@ function replay_initialize(backend, constants) {
                 const markers = {}
                 for (const key of ["blue1", "blue2", "green1", "green2"]) {
                     markers[key] = { image: new Image(), pos: [0, 0, 0], leds: [0, 0, 0] }
-                    markers[key].image.src = "static/imgs/robot" + key + ".png"
+                    markers[key].image.src = "static/imgs/robot" + key + ".svg"
                 }
 
                 let positionIndex = 0
