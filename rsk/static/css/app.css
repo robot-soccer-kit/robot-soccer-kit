@@ -11,7 +11,7 @@
 
 :root {
     --rsk-green: #00800e;
-    --rsk-blue: #000080;
+    --rsk-blue: #13139c;
     --rsk-yellow: #f2a816;
     /* Around the camera image and the field (when their ratio differs from their area) */
     --rsk-image-background: #e3e7eb;
@@ -21,7 +21,7 @@
 
 [data-bs-theme="dark"] {
     --rsk-green: #3fbf4d;
-    --rsk-blue: #7d87ff;
+    --rsk-blue: #6c75ee;
     --rsk-image-background: #000;
 }
 
