@@ -1,15 +1,18 @@
 /*
  * Robot Soccer Kit - Game Controller interface
  *
- * Built on Bootstrap 5.3 (light and dark color modes). The team colors are defined once here.
+ * Built on Bootstrap 5.3 (light and dark color modes). The team colors are defined once here,
+ * from the graphic charter of the kit (yellow #f2a816, green #00800e, blue #000080), as on the
+ * website.
  *
  * On large screens the interface fits the window (no page scroll): the pages fill the height
  * below the navigation bar, and only some panels (history, settings...) scroll inside.
  */
 
 :root {
-    --rsk-green: #0a9400;
-    --rsk-blue: #0366b8;
+    --rsk-green: #00800e;
+    --rsk-blue: #000080;
+    --rsk-yellow: #f2a816;
     /* Around the camera image and the field (when their ratio differs from their area) */
     --rsk-image-background: #e3e7eb;
     --rsk-radius: 0.85rem;
@@ -17,8 +20,8 @@
 }
 
 [data-bs-theme="dark"] {
-    --rsk-green: #2bbd20;
-    --rsk-blue: #4a98e8;
+    --rsk-green: #3fbf4d;
+    --rsk-blue: #7d87ff;
     --rsk-image-background: #000;
 }
 
@@ -154,6 +157,22 @@ body {
     background-color: rgba(255, 255, 255, 0.14);
 }
 
+/* Logo of the kit */
+.rsk-navbar .brand-robot {
+    height: 2.4rem;
+    margin: -0.3rem 0;
+    filter: drop-shadow(0 0 0.3rem rgba(255, 255, 255, 0.25));
+}
+
+.rsk-navbar .brand-logo {
+    height: 1.15rem;
+}
+
+/* Dark theme: the shadow of the letters is light */
+[data-bs-theme="dark"] .rsk-navbar .brand-logo {
+    content: url("../imgs/logo-dark.svg");
+}
+
 .rsk-navbar .fps {
     font-variant-numeric: tabular-nums;
     min-width: 5.5em;
@@ -161,7 +180,18 @@ body {
 
 /* Slightly bigger texts and icons in the top bar (when there is room) */
 @media (min-width: 1200px) {
-    .rsk-navbar .fps {
+    /* Logo of the kit */
+.rsk-navbar .brand-robot {
+    height: 2.4rem;
+    margin: -0.3rem 0;
+    filter: drop-shadow(0 0 0.3rem rgba(255, 255, 255, 0.25));
+}
+
+.rsk-navbar .brand-logo {
+    height: 1.15rem;
+}
+
+.rsk-navbar .fps {
         font-size: 1.05rem !important;
     }
 
@@ -623,6 +653,14 @@ body:not(.sim-view) .field-wrapper {
     overflow: hidden;
 }
 
+/* Markers of a team on its color: framed in white, as when printed */
+.team-marker {
+    box-sizing: border-box;
+    padding: 3px;
+    background: #fff;
+    border-radius: 5px;
+}
+
 .team-robots .card-header {
     display: flex;
     align-items: center;
@@ -722,24 +760,24 @@ body:not(.sim-view) .field-wrapper {
     }
 }
 
-/* Half time: orange (the yellow of Bootstrap is hard to read on a light background) */
+/* Half time: yellow of the charter (darker on a light background, to be readable) */
 .btn-outline-warning.half-time {
-    --rsk-orange: #e8590c;
+    --rsk-orange: #b87a00;
     --bs-btn-color: var(--rsk-orange);
     --bs-btn-border-color: var(--rsk-orange);
     --bs-btn-hover-color: #fff;
     --bs-btn-hover-bg: var(--rsk-orange);
     --bs-btn-hover-border-color: var(--rsk-orange);
     --bs-btn-active-color: #fff;
-    --bs-btn-active-bg: #d9480f;
-    --bs-btn-active-border-color: #d9480f;
+    --bs-btn-active-bg: #9c6700;
+    --bs-btn-active-border-color: #9c6700;
     --bs-btn-disabled-color: var(--rsk-orange);
     --bs-btn-disabled-border-color: var(--rsk-orange);
-    --bs-btn-focus-shadow-rgb: 232, 89, 12;
+    --bs-btn-focus-shadow-rgb: 242, 168, 22;
 }
 
 [data-bs-theme="dark"] .btn-outline-warning.half-time {
-    --rsk-orange: #ff922b;
+    --rsk-orange: var(--rsk-yellow);
     --bs-btn-hover-color: #000;
 }
 
