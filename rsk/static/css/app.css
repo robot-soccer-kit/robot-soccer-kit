@@ -168,11 +168,6 @@ body {
     height: 1.15rem;
 }
 
-/* Dark theme: the shadow of the letters is light */
-[data-bs-theme="dark"] .rsk-navbar .brand-logo {
-    content: url("../imgs/logo-dark.svg");
-}
-
 .rsk-navbar .fps {
     font-variant-numeric: tabular-nums;
     min-width: 5.5em;
