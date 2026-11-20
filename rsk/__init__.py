@@ -4,6 +4,6 @@ Robot Soccer Kit: the client API used by the teams (rsk.Client), and the Game Co
 """
 
 from . import constants, utils
-from .client import Client
+from .client import Client, ClientError
 
-__all__ = ["constants", "utils", "Client"]
+__all__ = ["constants", "utils", "Client", "ClientError"]

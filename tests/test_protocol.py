@@ -131,3 +131,11 @@ def test_packet_reader_finds_packets_between_garbage(chunks):
         expected.append((type_, payload))
 
     assert read_packets(PacketReader(), stream) == expected
+
+
+def test_client_error_is_exported():
+    # Documented as rsk.ClientError (to catch the errors of the commands)
+    import rsk
+
+    assert rsk.ClientError is rsk.client.ClientError
+    assert issubclass(rsk.ClientError, Exception)
